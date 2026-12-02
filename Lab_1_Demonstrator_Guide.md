@@ -193,7 +193,7 @@ We now want to use a filter for minor allele freqeuncy (MAF). We can use a pre-b
 ```
 maf_values <- apply(genetic_matrix_4[, 7:ncol(genetic_matrix_4)], 2, calculate_maf) #The 2 simply indicates that the function should be applied to each column. 
 head(maf_values)
-hist(maf_values, main="MAF Distribution", xlab = "MAF", ylab = "Minor Allele Frequency", breaks=20)
+hist(maf_values, main="MAF Distribution", xlab = "MAF", ylab = "Number of SNPs", breaks=20)
 ```
 
 
