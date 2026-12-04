@@ -105,6 +105,12 @@ head(missing_individual_df)
 
 - [ ] **Lab Task 1: Calculate the mean missingness of the individuals in this dataset**
 
+**ANSWER:** 
+
+**missing_individual_df$Missing_Proportion**
+
+**0.002000509**
+
 Let's take a look at the individuals with the most missingness by ordering the data:
 
 ```
@@ -127,6 +133,10 @@ genetic_matrix_2 <- genetic_matrix_1[idv_missingness <= 0.01,]
 
 - [ ] **Lab Task 2: Calculate how many individuals were removed.**
 
+**ANSWER: dim(genetic_matrix_2) - dim(genetic_matrix_1)**
+
+**-2 (IDV)  0 (SNP)**
+
 Let's do a similar QC step except this time in terms of SNPs. We want to calcuate the amount of missingness per SNP:
 
 ```
@@ -141,12 +151,17 @@ We can also make a histogram as before.
 
 ```
 hist(missing_snp_df$Missing_Proportion, main="Histogram of SNP Missingness", xlab="Missing Proportion", ylab="Number of SNPs")
+```
 
-# Remove SNPs with more than 2% missingness, retaining the first six metadata columns
-genetic_matrix_3 <- genetic_matrix_2[, c(1:6, which(snp_missingness <= 0.02) + 6)]
+We will want to keep our first six columns, as well as the SNP passing our filter. We can define which columns to keep:
+
+```
+columns_to_keep <- c(1:6, which(snp_missingness <= 0.02) + 6)
 ```
 
 - [ ] **Lab Task 3: Remove SNPs with more than 2% missingness**
+
+**ANSWER: genetic_matrix_3 <- genetic_matrix_2[, columns_to_keep]**
 
 We've now completed two important QC steps. 
 
@@ -159,7 +174,7 @@ genetic_matrix_4 <- genetic_matrix_3[, colnames(genetic_matrix_3) %in% autosomal
 dim(genetic_matrix_4)
 ```  
 
-How many non-autosomal SNPs were removed?
+How many non-autosomal SNPs were removed? (ANSWER = 6)
 
 We now want to use a filter for minor allele freqeuncy (MAF). We can use a pre-built function called calculate_maf. 
 
@@ -180,6 +195,10 @@ genetic_matrix_5 <- genetic_matrix_4[, c(1:6, which(maf_values >= 0.05) + 6)]
 Before, we move onto the princicpal component analysis. Let us take a look at how many SNPs and Individuals were removed during our QC processes. 
 
 - [ ] **Lab Task 4: Calculate how many SNPs and Individuals were removed across all QC steps**
+
+**ANSWER: dim(genetic_matrix_1) - dim(genetic_matrix_5)**
+      
+**2 IDVs 109 SNPs**
 
 We now need to perform PCA on our genotype matrix. This transformation will find the vectors (PCs) that explain the most variation across the entire matrix. 
 
@@ -233,6 +252,7 @@ genetic_matrix_6 <- genetic_matrix_5[-pc1_outliers,]
 
 - [ ] **Lab Task 5: Remove all outliers on the PC2 axis, if any.**
 
+**ANSWER: THERE ARE NO OUTLIERS ON PC2**
 
 Let us see where these samples fall on a global sample by using labelled data from the 1000 Genomes project. 
 
@@ -252,12 +272,9 @@ shared_columns <- intersect(colnames(genetic_matrix_6)[7:ncol(genetic_matrix_6)]
 We will subset both matrices to keep only the shared SNPs. Before combining them, we will remove any individuals from the global dataset whose IID is already present in our sample. We will then combine the individuals by rows.
 
 ```
-# Keep the first six metadata columns and the shared SNPs
+#Keep the first six data columns and the shared SNPs
 genetic_matrix_6_subset <- genetic_matrix_6[, c(1:6, match(shared_columns, colnames(genetic_matrix_6)))]
 global_matrix_subset <- global_matrix[, c(1:6, match(shared_columns, colnames(global_matrix)))]
-
-# Remove duplicate individuals from the global dataset
-global_matrix_subset <- global_matrix_subset[!global_matrix_subset$IID %in% genetic_matrix_6_subset$IID, ]
 
 # Combine the datasets by rows
 merged_matrix <- rbind(genetic_matrix_6_subset, global_matrix_subset)
@@ -279,8 +296,6 @@ Let’s redo our PCA with the merged matrix. We will calculate the first two PCS
 ```
 merged_snp_matrix <- as.matrix(merged_matrix[, 7:ncol(merged_matrix)])
 merged_snp_matrix_2 <- apply(merged_snp_matrix, 2, replace_na_with_mean)
-# Remove SNPs with zero variance before scaling
-merged_snp_matrix_2 <- merged_snp_matrix_2[, apply(merged_snp_matrix_2, 2, var) > 0]
 
 merged_pca_result <- prcomp(merged_snp_matrix_2, center = TRUE, scale. = TRUE, rank. = 2)
 merged_pca_scores <- as.data.frame(merged_pca_result$x)
