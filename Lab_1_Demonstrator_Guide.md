@@ -320,4 +320,6 @@ theme(legend.title=element_blank())
 ```
 
 - [ ] **Lab Task 6: Do the samples fall broadly where we expect them to in PC-space?**
+
+**ANSWER: yes they appear to be a broadly european sample as expected**
 #
